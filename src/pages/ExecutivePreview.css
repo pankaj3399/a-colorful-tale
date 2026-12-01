@@ -1,0 +1,323 @@
+.ep-page {
+  min-height: 100vh;
+  background: #000;
+  color: #f2f2f5;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.ep-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 28px 48px;
+}
+
+.ep-hero {
+  text-align: center;
+}
+
+.ep-eyebrow {
+  font-size: 0.95rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  margin: 0 0 clamp(8px, 2vw, 16px);
+  color: #d4af37;
+}
+
+.ep-title {
+  margin: 0 auto;
+  width: min(100%, 580px);
+  /* fade the JPEG's near-black edges into the page background */
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at center, #000 60%, transparent 100%);
+  /* the title art sits in a square canvas; crop away the empty black above and below */
+  aspect-ratio: 1024 / 600;
+  overflow: hidden;
+}
+
+.ep-title img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  mix-blend-mode: screen;
+}
+
+.ep-logline {
+  max-width: 1180px;
+  margin: clamp(8px, 2vw, 20px) auto 0;
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ep-format {
+  margin: 24px 0 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.ep-rule {
+  border: 0;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  margin: 36px 0;
+}
+
+.ep-heading {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.ep-heading.center {
+  text-align: center;
+}
+
+.ep-subtle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Trailer + music */
+.ep-media {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.ep-trailer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 12px 0 22px;
+}
+
+.ep-video {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.ep-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ep-music .ep-subtle {
+  margin: 6px 0 10px;
+}
+
+.ep-song-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ep-song {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 14px 14px;
+  background: #15161d;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.ep-song:hover,
+.ep-song.active {
+  background: #1e1f28;
+}
+
+.ep-song.active {
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
+.ep-song:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+.ep-song-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.ep-song-icon svg {
+  fill: currentColor;
+}
+
+.ep-song-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ep-song-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.ep-song-genre {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ep-song-track {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.ep-song-track::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.ep-song-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: #d4af37;
+  transition: width 0.25s linear;
+}
+
+/* Explore the vision */
+.ep-vision .ep-heading {
+  margin-bottom: 22px;
+}
+
+.ep-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.ep-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 24px;
+  background: #15161d;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.ep-card:hover {
+  background: #1e1f28;
+  transform: translateY(-2px);
+}
+
+.ep-card-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  margin-top: 6px;
+}
+
+.ep-card-sub {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ep-card-arrow {
+  margin-top: 6px;
+}
+
+/* Footer */
+.ep-footer {
+  text-align: center;
+}
+
+.ep-credit {
+  margin: 0 0 22px;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.ep-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.ep-btn {
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ep-btn:hover {
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #000;
+}
+
+@media (max-width: 860px) {
+  .ep-media {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .ep-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ep-container {
+    padding: 28px 16px 40px;
+  }
+
+  .ep-eyebrow {
+    letter-spacing: 0.3em;
+    font-size: 0.8rem;
+  }
+
+  .ep-btn {
+    font-size: 1rem;
+    padding: 12px 14px;
+  }
+}

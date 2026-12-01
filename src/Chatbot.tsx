@@ -500,6 +500,13 @@ const Chatbot: React.FC<ChatbotProps> = ({ isFullscreen = false }) => {
     }
   }, [conversationId, ensureConversation, isStarting, messages.length]);
 
+  // Lets other parts of the site (e.g. the Executive Preview "Ask Our AI" button) open the chat.
+  useEffect(() => {
+    const handleOpen = () => void openWidget();
+    window.addEventListener('chatbot:open', handleOpen);
+    return () => window.removeEventListener('chatbot:open', handleOpen);
+  }, [openWidget]);
+
   const sendMessage = useCallback(
     async (rawMessage: string) => {
       const text = rawMessage.trim();

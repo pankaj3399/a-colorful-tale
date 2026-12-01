@@ -235,6 +235,12 @@ function App() {
   }
 
   useEffect(() => {
+    if (window.location.hash) {
+      document.querySelector(window.location.hash)?.scrollIntoView()
+    }
+  }, [])
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && lightboxImage) {
         closeLightbox()
@@ -260,6 +266,9 @@ function App() {
           <p className="logline">
             When a grieving boy shuts the world out, the forgotten keepsakes he created come to life through music and chaos, determined to help him find his voice again.
           </p>
+          <a href="/executive-preview" className="hero-exec-link">
+            Executive Preview →
+          </a>
         </div>
       </section>
 
@@ -362,7 +371,7 @@ function App() {
       </section>
 
       {/* Characters Section */}
-      <section className="characters-section">
+      <section className="characters-section" id="characters">
         <h2 className="section-title spaced white">The Characters</h2>
         
         {characters.map((character, index) => (
@@ -455,6 +464,9 @@ function App() {
             rel="noopener noreferrer"
           >
             View Project Package
+          </a>
+          <a href="/executive-preview" className="project-package-link">
+            Executive Preview
           </a>
         </div>
       </section>
