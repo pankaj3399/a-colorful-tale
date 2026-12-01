@@ -276,13 +276,18 @@ function App() {
       {/* Trailer Section */}
       <section className="trailer-section">
         <h2 className="section-title">Trailer</h2>
-        <div className="trailer-placeholder">
-          <div className="play-button">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          </div>
-          <p>Coming Soon</p>
+        <div className="trailer-player">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/videos/trailer-poster.jpg"
+            aria-label="A Colorful Tale trailer"
+          >
+            <source src="/videos/trailer.webm" type='video/webm; codecs="av01.0.05M.10, opus"' />
+            <source src="/videos/trailer.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
         </div>
       </section>
 
