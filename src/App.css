@@ -554,6 +554,35 @@
   transition: color 0.3s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
 }
 
+.project-package-link + .project-package-link {
+  margin-left: 16px;
+}
+
+@media (max-width: 600px) {
+  .project-package-link + .project-package-link {
+    margin: 14px 0 0;
+  }
+}
+
+.hero-exec-link {
+  display: inline-block;
+  margin-top: 28px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d4af37;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+  padding-bottom: 4px;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.hero-exec-link:hover {
+  color: #f1d27a;
+  border-color: #f1d27a;
+}
+
 .project-package-link:hover {
   color: #0a0a0a;
   background: #d4af37;
