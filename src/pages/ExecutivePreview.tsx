@@ -55,7 +55,9 @@ function MusicList() {
 
   return (
     <div className="ep-music">
-      <h2 className="ep-heading">The Original Music</h2>
+      <div className="ep-section-head">
+        <h2 className="ep-heading">The Original Music</h2>
+      </div>
       <p className="ep-subtle">11 original songs · 5 developed demos</p>
       <ul className="ep-song-list">
         {songs.map((song, index) => {
@@ -70,7 +72,7 @@ function MusicList() {
                 aria-label={`${isPlaying ? 'Pause' : 'Play'} ${song.title}`}
               >
                 <span className="ep-song-icon">
-                  {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+                  {isPlaying ? <Pause size={12} /> : <Play size={12} />}
                 </span>
                 <span className="ep-song-body">
                   <span className="ep-song-title">{song.title}</span>
@@ -106,88 +108,91 @@ function MusicList() {
 }
 
 const visionCards = [
-  { icon: BookOpen, title: 'Pitch Deck', sub: 'View presentation', href: '/pitch-deck.pdf', external: true },
-  { icon: Users, title: 'Characters', sub: 'Meet the ensemble', href: '/#characters', external: false },
-  { icon: Briefcase, title: 'Business Vision', sub: 'Explore the opportunity', href: '/pitch-deck.pdf', external: true },
+  { icon: BookOpen, title: 'Pitch Deck', href: '/pitch-deck.pdf', newTab: true },
+  { icon: Users, title: 'Characters', href: '/#characters', newTab: false },
+  { icon: Briefcase, title: 'Business Vision', href: '/business-vision', newTab: false },
 ]
 
 export default function ExecutivePreview() {
   useEffect(() => {
     document.title = 'Executive Preview · A Colorful Tale'
     window.scrollTo(0, 0)
+
+    // Only one thing plays at a time: starting the trailer pauses a song, and vice versa.
+    const onPlay = (e: Event) => {
+      document.querySelectorAll<HTMLMediaElement>('.ep-page video, .ep-page audio').forEach((m) => {
+        if (m !== e.target) m.pause()
+      })
+    }
+    document.addEventListener('play', onPlay, true)
+    return () => document.removeEventListener('play', onPlay, true)
   }, [])
 
   return (
     <div className="ep-page">
-      <div className="ep-container">
-        <header className="ep-hero">
-          <p className="ep-eyebrow">Executive Preview</p>
-          <Title />
-          <p className="ep-logline">
-            When a grieving boy shuts the world out, the forgotten keepsakes he created come to
-            life through music and chaos, determined to help him find his voice again.
-          </p>
-          <p className="ep-format">An Original Animated Musical Feature</p>
-        </header>
+      <header className="ep-hero">
+        <p className="ep-eyebrow">Executive Preview</p>
+        <Title />
+        <p className="ep-logline">
+          When a grieving boy shuts the world out, the forgotten keepsakes he created come to
+          life through music and chaos, determined to help him find his voice again.
+        </p>
+        <p className="ep-format">An Original Animated Musical Feature</p>
+      </header>
 
-        <hr className="ep-rule" />
-
-        <section className="ep-media">
-          <div className="ep-trailer">
-            <div className="ep-trailer-head">
-              <h2 className="ep-heading">The Official Trailer</h2>
-              <span className="ep-subtle">3:36</span>
-            </div>
-            <div className="ep-video">
-              <video controls playsInline preload="metadata" poster="/videos/trailer-poster.jpg">
-                <source src="/videos/trailer.webm" type='video/webm; codecs="av01.0.05M.10, opus"' />
-                <source src="/videos/trailer.mp4" type="video/mp4" />
-              </video>
-            </div>
+      <main className="ep-media">
+        <section className="ep-trailer" aria-label="The official trailer">
+          <div className="ep-section-head">
+            <h2 className="ep-heading">The Official Trailer</h2>
+            <span className="ep-subtle">3:36</span>
           </div>
-          <MusicList />
-        </section>
-
-        <hr className="ep-rule" />
-
-        <section className="ep-vision">
-          <h2 className="ep-heading center">Explore the Vision</h2>
-          <div className="ep-cards">
-            {visionCards.map(({ icon: Icon, title, sub, href, external }) => (
-              <a
-                key={title}
-                href={href}
-                className="ep-card"
-                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                <Icon size={32} strokeWidth={1.5} />
-                <span className="ep-card-title">{title}</span>
-                <span className="ep-card-sub">{sub}</span>
-                <ArrowUpRight size={14} className="ep-card-arrow" />
-              </a>
-            ))}
+          <div className="ep-video-box">
+            <video controls playsInline preload="metadata" poster="/videos/trailer-poster.jpg">
+              <source src="/videos/trailer.webm" type='video/webm; codecs="av01.0.05M.10, opus"' />
+              <source src="/videos/trailer.mp4" type="video/mp4" />
+            </video>
           </div>
         </section>
+        <MusicList />
+      </main>
 
-        <hr className="ep-rule" />
-
-        <footer className="ep-footer">
-          <p className="ep-credit">Written and created by Ohitiin</p>
-          <p className="ep-subtle">Screenplay available upon request.</p>
-          <div className="ep-actions">
-            <Link to="/" className="ep-btn">Full Website</Link>
-            <button
-              type="button"
-              className="ep-btn"
-              onClick={() => window.dispatchEvent(new Event('chatbot:open'))}
+      <nav className="ep-vision" aria-label="Explore the vision">
+        <h2 className="ep-heading small">Explore the Vision</h2>
+        <div className="ep-cards">
+          {visionCards.map(({ icon: Icon, title, href, newTab }) => (
+            <a
+              key={title}
+              href={href}
+              className="ep-card"
+              {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              Ask Our AI
-            </button>
-            <a href="mailto:Ohitiin@gmail.com" className="ep-btn">Contact</a>
-          </div>
-        </footer>
-      </div>
-      <Chatbot />
+              <Icon size={15} strokeWidth={1.6} />
+              <span>{title}</span>
+              <ArrowUpRight size={12} className="ep-card-arrow" />
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <footer className="ep-footer">
+        <p className="ep-credit">
+          Written and created by Ohitiin <span className="ep-dot">·</span>{' '}
+          <span className="ep-subtle">Screenplay available upon request.</span>
+        </p>
+        <div className="ep-actions">
+          <Link to="/" className="ep-btn">Full Website</Link>
+          <button
+            type="button"
+            className="ep-btn"
+            onClick={() => window.dispatchEvent(new Event('chatbot:open'))}
+          >
+            Ask Our AI
+          </button>
+          <a href="mailto:Ohitiin@gmail.com" className="ep-btn">Contact</a>
+        </div>
+      </footer>
+
+      <Chatbot hideLauncher />
     </div>
   )
 }
