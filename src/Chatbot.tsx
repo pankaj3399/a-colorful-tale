@@ -39,6 +39,8 @@ interface ConversationSnapshot {
 
 interface ChatbotProps {
   isFullscreen?: boolean;
+  /** Hide the floating launcher; the chat then opens only via the 'chatbot:open' event. */
+  hideLauncher?: boolean;
 }
 
 interface StoredChatbotState {
@@ -323,7 +325,7 @@ const bubbleCornerClass = (first: boolean, last: boolean, isAssistant: boolean) 
   return `cb-bubble-${side}-middle`;
 };
 
-const Chatbot: React.FC<ChatbotProps> = ({ isFullscreen = false }) => {
+const Chatbot: React.FC<ChatbotProps> = ({ isFullscreen = false, hideLauncher = false }) => {
   const storedState = readStoredChatState();
   const [anonymousClientId] = useState(getAnonymousClientId);
   const [isOpen, setIsOpen] = useState(false);
@@ -807,7 +809,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isFullscreen = false }) => {
           </motion.div>
         )}
 
-        {!isOpen && (
+        {!isOpen && !hideLauncher && (
           <motion.button
             key="fab"
             initial={{ opacity: 0, y: 16, scale: 0.92 }}
