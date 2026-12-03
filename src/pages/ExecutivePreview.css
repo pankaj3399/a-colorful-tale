@@ -24,6 +24,7 @@
   color: #f2f2f5;
   font-family: 'Inter', system-ui, sans-serif;
   box-sizing: border-box;
+  position: relative;
 }
 
 html:has(.ep-page),
@@ -37,36 +38,24 @@ body:has(.ep-page) {
   text-align: center;
 }
 
-.ep-eyebrow {
-  margin: 0;
-  font-size: clamp(0.6rem, 1.15vh, 0.72rem);
-  letter-spacing: 0.45em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
 .ep-title {
   margin: 0 auto;
-  height: clamp(48px, 10vh, 110px);
-  /* the title art sits in a square canvas; crop to the lettering */
-  aspect-ratio: 1024 / 600;
-  overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 60%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 70% at center, #000 60%, transparent 100%);
+  height: clamp(26px, 5vh, 52px);
+  max-width: 100%;
+  aspect-ratio: 1764 / 233;
 }
 
 .ep-title img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 52%;
+  object-fit: contain;
   mix-blend-mode: screen;
 }
 
 .ep-logline {
   max-width: 860px;
-  margin: 2px auto 0;
+  margin: clamp(4px, 0.9vh, 10px) auto 0;
   font-style: italic;
   font-size: clamp(0.72rem, 1.45vh, 0.9rem);
   line-height: 1.4;
@@ -74,7 +63,7 @@ body:has(.ep-page) {
 }
 
 .ep-format {
-  margin: 3px 0 0;
+  margin: clamp(8px, 1.6vh, 16px) 0 0;
   font-size: clamp(0.55rem, 1.05vh, 0.66rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -121,25 +110,38 @@ body:has(.ep-page) {
   border-top: 1px solid rgba(212, 175, 55, 0.2);
 }
 
+/*
+ * The trailer column is a size container. Its content (heading, video, links) is one block
+ * whose width is the largest 16:9 video that still leaves room for the heading and the two
+ * rows of links, so the links always line up with the trailer's edges.
+ */
 .ep-trailer {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
+  --head-h: 24px;
+  --links-h: 66px;
+  --reserve: calc(var(--head-h) + var(--links-h) + 12px);
 
-/* The box takes whatever height is left; the video is the largest 16:9 that fits inside it. */
-.ep-video-box {
-  flex: 1;
   min-height: 0;
   container-type: size;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+}
+
+.ep-trailer-inner,
+.ep-trailer > .ep-section-head,
+.ep-trailer > .ep-video-box,
+.ep-trailer > .ep-links {
+  width: min(100cqw, (100cqh - var(--reserve)) * 16 / 9);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ep-trailer > .ep-section-head {
+  height: var(--head-h);
+  margin-bottom: 0;
+  align-items: center;
 }
 
 .ep-video-box video {
   display: block;
-  width: min(100cqw, 100cqh * 16 / 9);
+  width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 10px;
   background: #000;
@@ -265,36 +267,59 @@ body:has(.ep-page) {
   transition: width 0.25s linear;
 }
 
-/* 4. Explore the vision (small) */
-.ep-vision {
-  flex: none;
-  display: flex;
+/* 4 + 5. Links under the trailer: credit | 3×2 grid | screenplay note */
+.ep-links {
+  height: var(--links-h);
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding-top: clamp(6px, 1.2vh, 12px);
-  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  gap: 14px;
 }
 
-.ep-cards {
-  display: flex;
-  flex-wrap: wrap;
+.ep-side {
+  margin: 0;
+  font-size: clamp(0.66rem, 1.2vh, 0.78rem);
+  line-height: 1.35;
+  color: #fff;
+}
+
+.ep-side-left {
+  text-align: right;
+}
+
+.ep-side-right {
+  text-align: left;
+}
+
+.ep-link-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+}
+
+.ep-card,
+.ep-btn {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: clamp(0.66rem, 1.2vh, 0.76rem);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .ep-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: clamp(5px, 0.8vh, 8px) 12px;
   background: var(--panel);
-  border-radius: 7px;
+  border: 1px solid transparent;
   color: #fff;
-  font-size: clamp(0.7rem, 1.3vh, 0.8rem);
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
 }
 
 .ep-card:hover {
@@ -306,51 +331,33 @@ body:has(.ep-page) {
   opacity: 0.6;
 }
 
-/* 5. Footer actions (smallest) */
-.ep-footer {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-}
-
-.ep-credit {
-  margin: 0;
-  font-size: clamp(0.65rem, 1.2vh, 0.76rem);
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.ep-dot {
-  color: var(--muted);
-  margin: 0 4px;
-}
-
-.ep-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
 .ep-btn {
-  padding: clamp(4px, 0.6vh, 6px) 12px;
   border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 6px;
   background: transparent;
   color: #fff;
-  font-family: inherit;
-  font-size: clamp(0.66rem, 1.2vh, 0.76rem);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .ep-btn:hover {
   background: var(--gold);
   border-color: var(--gold);
   color: #000;
+}
+
+/* Bottom-right corner */
+.ep-copyright {
+  position: absolute;
+  right: clamp(16px, 3vw, 48px);
+  bottom: clamp(8px, 1.4vh, 16px);
+  margin: 0;
+  text-align: center;
+  font-size: clamp(0.6rem, 1.1vh, 0.7rem);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* keep the song list clear of the copyright line */
+.ep-music {
+  padding-bottom: 36px;
 }
 
 /*
@@ -367,7 +374,8 @@ body:has(.ep-page) {
   }
 
   .ep-title {
-    height: 90px;
+    height: auto;
+    width: 100%;
   }
 
   .ep-logline {
@@ -379,12 +387,59 @@ body:has(.ep-page) {
     gap: 18px;
   }
 
-  .ep-video-box {
+  .ep-trailer {
     container-type: normal;
   }
 
-  .ep-video-box video {
+  .ep-trailer > .ep-section-head,
+  .ep-trailer > .ep-video-box,
+  .ep-trailer > .ep-links {
     width: 100%;
+  }
+
+  .ep-links {
+    height: auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .ep-side-left,
+  .ep-side-right {
+    text-align: center;
+  }
+
+  .ep-side-left {
+    order: 2;
+  }
+
+  .ep-link-grid {
+    order: 1;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ep-card,
+  .ep-btn {
+    padding: 0 6px;
+    font-size: 0.72rem;
+  }
+
+  .ep-card-arrow {
+    display: none;
+  }
+
+  .ep-side-right {
+    order: 3;
+  }
+
+  .ep-music {
+    padding-bottom: 0;
+  }
+
+  .ep-copyright {
+    position: static;
+    margin-top: 8px;
   }
 
   .ep-song-title {
@@ -399,7 +454,4 @@ body:has(.ep-page) {
     font-size: 0.85rem;
   }
 
-  .ep-footer {
-    flex-direction: column;
-  }
 }

@@ -15,7 +15,7 @@ const songs = [
 function Title() {
   return (
     <h1 className="ep-title">
-      <img src="/images/title.png" alt="A Colorful Tale" />
+      <img src="/images/title-oneline.jpg" alt="A Colorful Tale" />
     </h1>
   )
 }
@@ -131,7 +131,6 @@ export default function ExecutivePreview() {
   return (
     <div className="ep-page">
       <header className="ep-hero">
-        <p className="ep-eyebrow">Executive Preview</p>
         <Title />
         <p className="ep-logline">
           When a grieving boy shuts the world out, the forgotten keepsakes he created come to
@@ -141,9 +140,9 @@ export default function ExecutivePreview() {
       </header>
 
       <main className="ep-media">
-        <section className="ep-trailer" aria-label="The official trailer">
+        <section className="ep-trailer" aria-label="Trailer">
           <div className="ep-section-head">
-            <h2 className="ep-heading">The Official Trailer</h2>
+            <h2 className="ep-heading">Trailer</h2>
             <span className="ep-subtle">3:36</span>
           </div>
           <div className="ep-video-box">
@@ -152,45 +151,44 @@ export default function ExecutivePreview() {
               <source src="/videos/trailer.mp4" type="video/mp4" />
             </video>
           </div>
+
+          {/* Six links in a 3×2 grid, centred under the trailer, with the credits either side */}
+          <div className="ep-links">
+            <p className="ep-side ep-side-left">Written and created by Ohitiin</p>
+            <nav className="ep-link-grid" aria-label="More about the project">
+              {visionCards.map(({ icon: Icon, title, href, newTab }) => (
+                <a
+                  key={title}
+                  href={href}
+                  className="ep-card"
+                  {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <Icon size={14} strokeWidth={1.6} />
+                  <span>{title}</span>
+                  <ArrowUpRight size={11} className="ep-card-arrow" />
+                </a>
+              ))}
+              <Link to="/" className="ep-btn">Full Website</Link>
+              <button
+                type="button"
+                className="ep-btn"
+                onClick={() => window.dispatchEvent(new Event('chatbot:open'))}
+              >
+                Ask Our AI
+              </button>
+              <a href="mailto:Ohitiin@gmail.com" className="ep-btn">Contact</a>
+            </nav>
+            <p className="ep-side ep-side-right">Screenplay available upon request.</p>
+          </div>
         </section>
         <MusicList />
       </main>
 
-      <nav className="ep-vision" aria-label="Explore the vision">
-        <h2 className="ep-heading small">Explore the Vision</h2>
-        <div className="ep-cards">
-          {visionCards.map(({ icon: Icon, title, href, newTab }) => (
-            <a
-              key={title}
-              href={href}
-              className="ep-card"
-              {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              <Icon size={15} strokeWidth={1.6} />
-              <span>{title}</span>
-              <ArrowUpRight size={12} className="ep-card-arrow" />
-            </a>
-          ))}
-        </div>
-      </nav>
-
-      <footer className="ep-footer">
-        <p className="ep-credit">
-          Written and created by Ohitiin <span className="ep-dot">·</span>{' '}
-          <span className="ep-subtle">Screenplay available upon request.</span>
-        </p>
-        <div className="ep-actions">
-          <Link to="/" className="ep-btn">Full Website</Link>
-          <button
-            type="button"
-            className="ep-btn"
-            onClick={() => window.dispatchEvent(new Event('chatbot:open'))}
-          >
-            Ask Our AI
-          </button>
-          <a href="mailto:Ohitiin@gmail.com" className="ep-btn">Contact</a>
-        </div>
-      </footer>
+      <p className="ep-copyright">
+        Copyright ©2026 by Ohitiin.
+        <br />
+        All Rights Reserved
+      </p>
 
       <Chatbot hideLauncher />
     </div>
