@@ -1,6 +1,28 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import './App.css'
 import Chatbot from './Chatbot'
+
+/** The assistant stays in the project. Flip this on to put it back on the main page. */
+const SHOW_AI_AGENT = false
+
+const HERO_STILL = '/images/hero-ensemble.jpg'
+
+const characterId = (name: string) =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+const demos = [
+  { title: "One More Night", genre: "Ballad", src: "/audio/One More Night V3 - MST.m4a" },
+  { title: "No More Waitin'", genre: "Reggae", src: "/audio/No More Waiting - V6 MST.m4a" },
+  { title: "Can You Feel It", genre: "Funk", src: "/audio/Aldente LIVE V1 (PreMST 1).m4a" },
+  { title: "I'd Never Be Like", genre: "Alternative Rock", src: "/audio/NBL - 2026 V1 MST1 2.m4a" },
+  { title: "Reflection", genre: "Hip-Hop", src: "/audio/REFLECTION 2026 PREMST.m4a" },
+]
+
+const castLeftTop = ["Paper", "Zhu", "Royal B."]
+const castLeftBottom = ["Clover The Third", "Noodle", "Ink"]
+const castRightTop = ["Ndee", "Rasta"]
+const castRightBottom = ["Ikra", "Thwrt"]
 
 const characters = [
   {
@@ -221,8 +243,179 @@ const worldImages = [
   "/images/A_COLORFUL_TALE_Final_Colored_Drawing__5-e1fe2d8f-728b-4da5-86a3-b18b2fe96c2c.png"
 ];
 
+function CastCard({ name }: { name: string }) {
+  const character = characters.find((entry) => entry.name === name)
+  if (!character) return null
+
+  return (
+    <a className="cast-card" href={`#${characterId(character.name)}`}>
+      <span className="cast-shot">
+        <img src={character.mainImage} alt="" />
+      </span>
+      <span className="cast-name">{character.name}</span>
+    </a>
+  )
+}
+
+function OriginalMusic() {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const times = useRef<number[]>(demos.map(() => 0))
+  const pendingRatio = useRef<number | null>(null)
+  const [active, setActive] = useState<number | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [progress, setProgress] = useState<number[]>(() => demos.map(() => 0))
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    const onTime = () => {
+      if (!audio.duration || active === null) return
+      const ratio = audio.currentTime / audio.duration
+      times.current[active] = audio.currentTime
+      setProgress((prev) => {
+        const next = [...prev]
+        next[active] = ratio
+        return next
+      })
+    }
+
+    const onEnd = () => setPlaying(false)
+
+    audio.addEventListener('timeupdate', onTime)
+    audio.addEventListener('ended', onEnd)
+    return () => {
+      audio.removeEventListener('timeupdate', onTime)
+      audio.removeEventListener('ended', onEnd)
+    }
+  }, [active])
+
+  const startTrack = (index: number, ratio: number | null) => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    if (active !== null && active !== index) {
+      times.current[active] = audio.currentTime
+    }
+
+    pendingRatio.current = ratio
+    const nextSrc = new URL(demos[index].src, window.location.href).href
+    const sameTrack = audio.src === nextSrc
+    if (!sameTrack) audio.src = demos[index].src
+
+    const applyTime = () => {
+      const nextRatio = pendingRatio.current
+      if (nextRatio !== null && audio.duration) {
+        audio.currentTime = nextRatio * audio.duration
+      } else if (times.current[index]) {
+        audio.currentTime = times.current[index]
+      }
+      pendingRatio.current = null
+    }
+
+    if (sameTrack && audio.readyState >= 1) applyTime()
+    else audio.addEventListener('loadedmetadata', applyTime, { once: true })
+
+    audio.play().catch(() => setPlaying(false))
+    setActive(index)
+    setPlaying(true)
+  }
+
+  const toggle = (index: number) => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (active === index && playing) {
+      audio.pause()
+      setPlaying(false)
+      return
+    }
+    if (active === index) {
+      audio.play().catch(() => setPlaying(false))
+      setPlaying(true)
+      return
+    }
+    startTrack(index, null)
+  }
+
+  const seek = (index: number, ratio: number) => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (active !== index || !audio.duration) {
+      startTrack(index, ratio)
+      return
+    }
+    audio.currentTime = ratio * audio.duration
+    times.current[index] = audio.currentTime
+    setProgress((prev) => {
+      const next = [...prev]
+      next[index] = ratio
+      return next
+    })
+  }
+
+  return (
+    <section className="music-section" id="music">
+      <div className="music-panel">
+        <h2 className="music-title">Original Music</h2>
+        <p className="music-subtitle">11 original songs · 5 developed demos</p>
+        <div className="music-rule" aria-hidden="true" />
+        <ol className="music-list">
+          {demos.map((demo, index) => {
+            const isActive = active === index
+            const isPlaying = isActive && playing
+            return (
+              <li key={demo.title} className={isActive ? 'is-active' : ''}>
+                <button
+                  type="button"
+                  className="music-play"
+                  onClick={() => toggle(index)}
+                  aria-label={isPlaying ? `Pause ${demo.title}` : `Play ${demo.title}`}
+                >
+                  {isPlaying ? (
+                    <span className="music-pause-icon" aria-hidden="true" />
+                  ) : (
+                    <span className="music-play-icon" aria-hidden="true" />
+                  )}
+                </button>
+                <div className="music-meta">
+                  <p className="music-song">{demo.title}</p>
+                  <p className="music-genre">{demo.genre}</p>
+                </div>
+                <button
+                  type="button"
+                  className="music-bar"
+                  aria-label={`Seek ${demo.title}`}
+                  onClick={(event) => {
+                    const rect = event.currentTarget.getBoundingClientRect()
+                    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+                    seek(index, ratio)
+                  }}
+                >
+                  <span style={{ width: `${Math.round(progress[index] * 100)}%` }} />
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <div className="music-rule" aria-hidden="true" />
+        <audio ref={audioRef} preload="none" />
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
+  const [trailerPlaying, setTrailerPlaying] = useState(false)
+  const [activeSection, setActiveSection] = useState('trailer')
+  const trailerRef = useRef<HTMLVideoElement>(null)
+
+  const playTrailer = () => {
+    const video = trailerRef.current
+    if (!video) return
+    setTrailerPlaying(true)
+    video.play().catch(() => {})
+  }
 
   const closeLightbox = useCallback(() => {
     setLightboxImage(null)
@@ -241,6 +434,25 @@ function App() {
   }, [])
 
   useEffect(() => {
+    const sections = ['trailer', 'characters', 'music', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null)
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible?.target.id) setActiveSection(visible.target.id)
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: [0.15, 0.4] }
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && lightboxImage) {
         closeLightbox()
@@ -253,60 +465,58 @@ function App() {
 
   return (
     <div className="movie-page">
-      {/* Hero Section */}
-      <section className="hero-section">
+      <header className="site-nav">
+        <nav className="site-nav-inner" aria-label="Page">
+          <a className={activeSection === 'trailer' ? 'is-active' : ''} href="#trailer">Trailer</a>
+          <a className={activeSection === 'characters' ? 'is-active' : ''} href="#characters">Meet the Characters</a>
+          <a className={activeSection === 'music' ? 'is-active' : ''} href="#music">Original Music</a>
+          <a href="/pitch-deck.pdf" target="_blank" rel="noopener noreferrer">Pitch Deck</a>
+          <Link to="/business-vision">Business Vision</Link>
+          <a className={activeSection === 'contact' ? 'is-active' : ''} href="#contact">Contact</a>
+        </nav>
+      </header>
+
+      <section className="hero-section" id="trailer">
         <div className="hero-content">
           <div className="title-image-wrap">
             <img
-              src="/images/title.png"
+              src="/images/title-oneline.png"
               alt="A Colorful Tale"
               className="movie-title-image"
             />
           </div>
+          <p className="hero-kicker">An Original Animated Musical Feature</p>
           <p className="logline">
             When a grieving boy shuts the world out, the forgotten keepsakes he created come to life through music and chaos, determined to help him find his voice again.
           </p>
-          <a href="/executive-preview" className="hero-exec-link">
-            Executive Preview →
-          </a>
+          <div className={`hero-frame${trailerPlaying ? ' is-playing' : ''}`}>
+            <video
+              ref={trailerRef}
+              controls={trailerPlaying}
+              playsInline
+              preload="metadata"
+              poster={HERO_STILL}
+              aria-label="A Colorful Tale trailer"
+            >
+              <source src="/videos/trailer.webm" type='video/webm; codecs="av01.0.05M.10, opus"' />
+              <source src="/videos/trailer.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            {!trailerPlaying && (
+              <button type="button" className="hero-play" onClick={playTrailer}>
+                <img src={HERO_STILL} alt="A Colorful Tale official poster" />
+                <span className="hero-play-ui">
+                  <span className="play-orb" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                    </svg>
+                  </span>
+                  <span className="play-caption">Watch the Trailer</span>
+                </span>
+              </button>
+            )}
+          </div>
         </div>
-      </section>
-
-      {/* Summary Section */}
-      <section className="summary-section">
-        <div className="summary-content">
-          <p>
-            Uprooted from a quiet town and dropped into the chaos of New York—a city that
-            never stops and never looks back—Blue, a grieving boy, shuts the world out. But when a box of forgotten keepsakes comes to life, each clashing with pain, rhythm, and soul, a strange harmony begins to rise. Together, they confront the past, collide with the present, and imagine a future—and in doing so, help Blue find what he buried deep inside: a voice ready to be heard.
-          </p>
-        </div>
-      </section>
-
-      {/* Trailer Section */}
-      <section className="trailer-section">
-        <h2 className="section-title">Trailer</h2>
-        <div className="trailer-player">
-          <video
-            controls
-            playsInline
-            preload="metadata"
-            poster="/videos/trailer-poster.jpg"
-            aria-label="A Colorful Tale trailer"
-          >
-            <source src="/videos/trailer.webm" type='video/webm; codecs="av01.0.05M.10, opus"' />
-            <source src="/videos/trailer.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-      </section>
-
-      {/* Main Poster Section */}
-      <section className="poster-section">
-        <img 
-          src="/images/THE_OFFICIAL_POSTER_OF_A_COLORFUL_TALE___BLUE_CAUGHT_MID_SONG__-00759a52-c9f1-488a-ad37-c3f7c1d4e300.png" 
-          alt="A Colorful Tale Official Poster" 
-          className="main-poster"
-        />
       </section>
 
       {/* Synopsis Section */}
@@ -370,13 +580,42 @@ function App() {
         </div>
       </section>
 
-      {/* Characters Section */}
       <section className="characters-section" id="characters">
-        <h2 className="section-title spaced white">The Characters</h2>
-        
+        <h2 className="section-title spaced cast-heading">Meet the Characters</h2>
+        <p className="cast-intro">
+          A diverse group of unlikely friends, each with a unique spirit, who discover the power of connection.
+        </p>
+
+        <div className="cast-stage">
+          <div className="cast-side">
+            <div className="cast-row">
+              {castLeftTop.map((name) => <CastCard key={name} name={name} />)}
+            </div>
+            <div className="cast-row">
+              {castLeftBottom.map((name) => <CastCard key={name} name={name} />)}
+            </div>
+          </div>
+
+          <a className="cast-blue" href={`#${characterId('Blue')}`} aria-label="Blue">
+            <span className="cast-shot">
+              <img src={characters[0].mainImage} alt="" />
+            </span>
+          </a>
+
+          <div className="cast-side">
+            <div className="cast-row">
+              {castRightTop.map((name) => <CastCard key={name} name={name} />)}
+            </div>
+            <div className="cast-row">
+              {castRightBottom.map((name) => <CastCard key={name} name={name} />)}
+            </div>
+          </div>
+        </div>
+
         {characters.map((character, index) => (
-          <div 
-            key={character.name} 
+          <div
+            key={character.name}
+            id={characterId(character.name)}
             className={`character-block ${index % 2 === 1 ? 'reverse' : ''}`}
           >
             <div className="character-main-image">
@@ -424,6 +663,8 @@ function App() {
         ))}
       </section>
 
+      <OriginalMusic />
+
       {/* Their World Section */}
       <section className="world-section">
         <h2 className="section-title spaced">Their Other World</h2>
@@ -451,24 +692,6 @@ function App() {
             </div>
           ))}
         </div>
-        <div className="project-package">
-          <span className="project-package-eyebrow">For Producers, Investors &amp; Industry Professionals</span>
-          <p className="project-package-desc">
-            Explore the complete development package behind A Colorful Tale, including the
-            pitch deck, comparable films, target audience, marketing strategy, and franchise potential.
-          </p>
-          <a
-            href="/pitch-deck.pdf"
-            className="project-package-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View Project Package
-          </a>
-          <a href="/executive-preview" className="project-package-link">
-            Executive Preview
-          </a>
-        </div>
       </section>
 
       {/* Image Lightbox */}
@@ -495,26 +718,49 @@ function App() {
       )}
 
       {/* Footer */}
-      <footer className="movie-footer">
-        <p className="film-credit">A Film Written by Ohitiin</p>
-        <div className="contact-us">
-          <div className="contact-card">
-            <span className="contact-eyebrow">Get in Touch</span>
-            <h2 className="contact-title">Contact Us</h2>
-            <a href="mailto:Ohitiin@gmail.com" className="contact-email">
-              <svg className="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-              </svg>
-              Ohitiin@gmail.com
+      <footer className="movie-footer" id="contact">
+        <div className="industry-block">
+          <h2>Industry &amp; Development</h2>
+          <p>
+            Explore the creative and commercial vision behind A Colorful Tale, including the pitch deck, comparable films, target audience, marketing strategy and franchise potential.
+          </p>
+          <div className="industry-actions">
+            <a
+              href="/pitch-deck.pdf"
+              className="industry-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Pitch Deck
             </a>
+            <Link to="/business-vision" className="industry-btn">
+              Business Vision
+            </Link>
           </div>
         </div>
+
+        <div className="footer-rule" aria-hidden="true" />
+
+        <p className="film-credit">A Film Written by Ohitiin</p>
+        <div className="contact-card">
+          <h2 className="contact-title">Contact</h2>
+          <a href="mailto:Ohitiin@gmail.com" className="contact-email">
+            <svg className="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+            </svg>
+            Ohitiin@gmail.com
+          </a>
+          <p className="screenplay-note">Screenplay available upon request.</p>
+        </div>
+
+        <div className="footer-rule" aria-hidden="true" />
+
         <p className="copyright">
           © 2026 A Colorful Tale · <a href="/privacy" className="footer-privacy-link">Privacy Policy</a>
         </p>
       </footer>
 
-      <Chatbot />
+      {SHOW_AI_AGENT ? <Chatbot /> : null}
     </div>
   )
 }
