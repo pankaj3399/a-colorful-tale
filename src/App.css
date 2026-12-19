@@ -51,7 +51,7 @@
   justify-content: center;
   text-align: center;
   position: relative;
-  padding: 54px 20px 72px;
+  padding: 28px 20px 36px;
   overflow: hidden;
   background:
     radial-gradient(ellipse 70% 45% at 50% 0%, rgba(110, 30, 170, 0.38), transparent 62%),
@@ -63,14 +63,14 @@
 .hero-content {
   position: relative;
   z-index: 1;
-  max-width: 980px;
+  max-width: 1120px;
   width: 100%;
 }
 
 .title-image-wrap {
   display: flex;
   justify-content: center;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
 }
 
 .movie-title-image {
@@ -86,7 +86,7 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.82);
-  margin: 0 0 18px;
+  margin: 0 0 12px;
 }
 
 .logline {
@@ -103,20 +103,17 @@
 
 .hero-frame {
   position: relative;
-  max-width: 640px;
-  margin: 34px auto 0;
+  max-width: 1080px;
+  margin: 20px auto 0;
   border-radius: 18px;
-  border: 2px solid rgba(212, 175, 55, 0.9);
-  box-shadow:
-    0 0 0 1px rgba(212, 175, 55, 0.25),
-    0 24px 70px rgba(0, 0, 0, 0.55),
-    0 0 80px rgba(120, 40, 180, 0.18);
   overflow: hidden;
   background: #000;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
 
 .hero-frame.is-playing {
-  max-width: 920px;
+  max-width: 1080px;
+  border: 2px solid rgba(212, 175, 55, 0.9);
 }
 
 .hero-frame video {
@@ -158,18 +155,18 @@
 .hero-play-ui {
   position: absolute;
   left: 50%;
-  top: 58%;
-  transform: translate(-50%, -50%);
+  bottom: 10px;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   pointer-events: none;
 }
 
 .play-orb {
-  width: 74px;
-  height: 74px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -186,8 +183,8 @@
 
 .play-caption {
   font-family: 'Cinzel', serif;
-  font-size: 0.78rem;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #f6e2a8;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
@@ -940,12 +937,18 @@
 
 .music-list li {
   display: grid;
-  grid-template-columns: 54px minmax(160px, 240px) 1fr;
+  grid-template-columns: 54px minmax(150px, 220px) minmax(220px, 1fr);
   gap: 16px;
   align-items: center;
-  padding: 16px 4px;
+  padding: 14px 4px;
   border-bottom: 1px solid rgba(212, 175, 55, 0.18);
   text-align: left;
+}
+
+.music-native {
+  width: 100%;
+  max-width: none;
+  height: 42px;
 }
 
 .music-play {
@@ -1244,12 +1247,12 @@
     grid-template-columns: 46px 1fr;
     grid-template-areas:
       "play meta"
-      "play bar";
+      "player player";
   }
 
   .music-play { grid-area: play; }
   .music-meta { grid-area: meta; }
-  .music-bar { grid-area: bar; }
+  .music-native { grid-area: player; }
 
   .industry-actions {
     grid-template-columns: 1fr;
@@ -1258,7 +1261,26 @@
 
 @media (max-width: 600px) {
   .hero-section {
-    padding: 36px 16px 56px;
+    padding: 20px 14px 28px;
+  }
+
+  .play-orb {
+    width: 42px;
+    height: 42px;
+  }
+
+  .play-orb svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .play-caption {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+  }
+
+  .hero-play-ui {
+    bottom: 6px;
   }
 
   .summary-section,

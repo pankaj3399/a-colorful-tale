@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
 import './BusinessVision.css'
 
 // Content is taken verbatim from the pitch deck (Comparables, then pages 19–25).
@@ -34,16 +33,14 @@ export default function BusinessVision() {
   return (
     <div className="bv-page">
       <div className="bv-topbar">
-        <Link to="/executive-preview" className="bv-back">
-          <ArrowLeft size={14} /> Executive Preview
-        </Link>
+        {/* Executive Preview is parked. The page remains at /executive-preview. */}
         <a href="mailto:Ohitiin@gmail.com" className="bv-back">Contact</a>
       </div>
 
       <header className="bv-cover">
         <p className="bv-eyebrow">Business Vision</p>
         <h1 className="bv-title">
-          <img src="/images/title.png" alt="A Colorful Tale" />
+          <img src="/images/title-oneline.png" alt="A Colorful Tale" />
         </h1>
         <p className="bv-byline">Story and Vision — Created and Written by Ohitiin</p>
         <p className="bv-copyright">
@@ -594,7 +591,6 @@ export default function BusinessVision() {
 
       <footer className="bv-footer">
         <div className="bv-footer-actions">
-          <Link to="/executive-preview" className="bv-btn">Executive Preview</Link>
           <Link to="/" className="bv-btn">Full Website</Link>
           <a href="mailto:Ohitiin@gmail.com" className="bv-btn">Contact</a>
         </div>

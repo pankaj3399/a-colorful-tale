@@ -6,7 +6,7 @@ import Chatbot from './Chatbot'
 /** The assistant stays in the project. Flip this on to put it back on the main page. */
 const SHOW_AI_AGENT = false
 
-const HERO_STILL = '/images/hero-ensemble.jpg'
+const HERO_STILL = '/images/trailer-front.jpg'
 
 const characterId = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -258,99 +258,24 @@ function CastCard({ name }: { name: string }) {
 }
 
 function OriginalMusic() {
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const times = useRef<number[]>(demos.map(() => 0))
-  const pendingRatio = useRef<number | null>(null)
-  const [active, setActive] = useState<number | null>(null)
-  const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState<number[]>(() => demos.map(() => 0))
+  const players = useRef<(HTMLAudioElement | null)[]>([])
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null)
 
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    const onTime = () => {
-      if (!audio.duration || active === null) return
-      const ratio = audio.currentTime / audio.duration
-      times.current[active] = audio.currentTime
-      setProgress((prev) => {
-        const next = [...prev]
-        next[active] = ratio
-        return next
-      })
-    }
-
-    const onEnd = () => setPlaying(false)
-
-    audio.addEventListener('timeupdate', onTime)
-    audio.addEventListener('ended', onEnd)
-    return () => {
-      audio.removeEventListener('timeupdate', onTime)
-      audio.removeEventListener('ended', onEnd)
-    }
-  }, [active])
-
-  const startTrack = (index: number, ratio: number | null) => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    if (active !== null && active !== index) {
-      times.current[active] = audio.currentTime
-    }
-
-    pendingRatio.current = ratio
-    const nextSrc = new URL(demos[index].src, window.location.href).href
-    const sameTrack = audio.src === nextSrc
-    if (!sameTrack) audio.src = demos[index].src
-
-    const applyTime = () => {
-      const nextRatio = pendingRatio.current
-      if (nextRatio !== null && audio.duration) {
-        audio.currentTime = nextRatio * audio.duration
-      } else if (times.current[index]) {
-        audio.currentTime = times.current[index]
-      }
-      pendingRatio.current = null
-    }
-
-    if (sameTrack && audio.readyState >= 1) applyTime()
-    else audio.addEventListener('loadedmetadata', applyTime, { once: true })
-
-    audio.play().catch(() => setPlaying(false))
-    setActive(index)
-    setPlaying(true)
+  const pauseOthers = (index: number) => {
+    players.current.forEach((player, playerIndex) => {
+      if (player && playerIndex !== index) player.pause()
+    })
   }
 
   const toggle = (index: number) => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (active === index && playing) {
-      audio.pause()
-      setPlaying(false)
-      return
+    const player = players.current[index]
+    if (!player) return
+    if (player.paused) {
+      pauseOthers(index)
+      player.play().catch(() => setPlayingIndex(null))
+    } else {
+      player.pause()
     }
-    if (active === index) {
-      audio.play().catch(() => setPlaying(false))
-      setPlaying(true)
-      return
-    }
-    startTrack(index, null)
-  }
-
-  const seek = (index: number, ratio: number) => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (active !== index || !audio.duration) {
-      startTrack(index, ratio)
-      return
-    }
-    audio.currentTime = ratio * audio.duration
-    times.current[index] = audio.currentTime
-    setProgress((prev) => {
-      const next = [...prev]
-      next[index] = ratio
-      return next
-    })
   }
 
   return (
@@ -361,10 +286,9 @@ function OriginalMusic() {
         <div className="music-rule" aria-hidden="true" />
         <ol className="music-list">
           {demos.map((demo, index) => {
-            const isActive = active === index
-            const isPlaying = isActive && playing
+            const isPlaying = playingIndex === index
             return (
-              <li key={demo.title} className={isActive ? 'is-active' : ''}>
+              <li key={demo.title} className={isPlaying ? 'is-active' : ''}>
                 <button
                   type="button"
                   className="music-play"
@@ -381,24 +305,32 @@ function OriginalMusic() {
                   <p className="music-song">{demo.title}</p>
                   <p className="music-genre">{demo.genre}</p>
                 </div>
-                <button
-                  type="button"
-                  className="music-bar"
-                  aria-label={`Seek ${demo.title}`}
-                  onClick={(event) => {
-                    const rect = event.currentTarget.getBoundingClientRect()
-                    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
-                    seek(index, ratio)
+                <audio
+                  className="song-player music-native"
+                  controls
+                  preload="metadata"
+                  ref={(element) => {
+                    players.current[index] = element
                   }}
+                  onPlay={() => {
+                    pauseOthers(index)
+                    setPlayingIndex(index)
+                  }}
+                  onPause={() => {
+                    if (players.current[index]?.paused) {
+                      setPlayingIndex((current) => (current === index ? null : current))
+                    }
+                  }}
+                  onEnded={() => setPlayingIndex((current) => (current === index ? null : current))}
                 >
-                  <span style={{ width: `${Math.round(progress[index] * 100)}%` }} />
-                </button>
+                  <source src={demo.src} type="audio/mp4" />
+                  Your browser does not support the audio element.
+                </audio>
               </li>
             )
           })}
         </ol>
         <div className="music-rule" aria-hidden="true" />
-        <audio ref={audioRef} preload="none" />
       </div>
     </section>
   )
